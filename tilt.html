@@ -154,6 +154,10 @@
     letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft);
   }
   input[type=range]{flex:1; accent-color:var(--brass); min-height:30px}
+  output{
+    font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-variant-numeric:tabular-nums; color:var(--ink-soft); min-width:3ch;
+  }
 
   .note{color:var(--ink-soft); font-size:13.5px; max-width:62ch}
   .note + .note{margin-top:11px}
@@ -209,6 +213,12 @@
         <label for="exp">Light</label>
         <input id="exp" type="range" min="0.4" max="2.2" step="0.05" value="1.15"
                aria-label="Lighting intensity">
+      </div>
+      <div class="slider">
+        <label for="fin">Finish</label>
+        <input id="fin" type="range" min="0.60" max="1.00" step="0.01" value="0.85"
+               aria-label="Surface finish, glossy to matte">
+        <output id="finVal" for="fin">0.85</output>
       </div>
       <p class="note" style="margin-top:14px">Drag to turn it over. Pinch to zoom.</p>
     </section>
@@ -328,6 +338,19 @@
     press(bEdge, false);
   };
   document.getElementById('exp').oninput = (e) => { mv.exposure = e.target.value; };
+
+  // The roughness map is baked 1.4x brighter than the source, so this factor spans
+  // glossier-than-original (0.714) through to matte (1.0) rather than only ever
+  // smoothing the surface, which is all roughnessFactor can do on an unbaked map.
+  const fin = document.getElementById('fin'), finVal = document.getElementById('finVal');
+  function applyFinish(v){
+    const m = mv.model && mv.model.materials && mv.model.materials[0];
+    if (!m) return;
+    m.pbrMetallicRoughness.setRoughnessFactor(parseFloat(v));
+    finVal.textContent = parseFloat(v).toFixed(2);
+  }
+  mv.addEventListener('load', () => applyFinish(fin.value));
+  fin.oninput = (e) => applyFinish(e.target.value);
 </script>
 </body>
 </html>

@@ -3,79 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Circuit Coin — rocking</title>
+<title>Circuit Coin</title>
 <style>
-  /* Catalogue stock changes with the theme; the photographic plate never does,
-     the same way an auction catalogue prints a dark plate on cream paper. */
+  /* Plate tokens are theme-constant by design: the specimen is lit the same way
+     whichever stock it is printed on. Full screen, there is no stock left. */
   :root{
-    /* Plate tokens are theme-constant by design: the specimen is lit the same way
-       whichever stock it is printed on, so they sit outside the theme blocks below. */
     --plate:#100D08;
     --plate-vignette:rgba(0,0,0,.62);
     --plate-dim:#A2947C;
     --plate-label:#CBB68C;
     --plate-track:#2C2418;
-
-    --stock:#EDE6D6;
-    --ink:#221E17;
-    --ink-soft:#6B6153;
-    --rule:#D2C7B0;
-    --brass:#8A6318;
     --gilt:#B4832B;
-    --patina:#3D6252;
-    --card:#F6F1E5;
-  }
-  @media (prefers-color-scheme:dark){
-    :root{
-      --stock:#16130E; --ink:#E9E0CE; --ink-soft:#9C917D;
-      --rule:#332C21; --brass:#C9973B; --gilt:#E4BE74;
-      --patina:#6E9B86; --card:#1C1811;
-    }
-  }
-  :root[data-theme="dark"]{
-    --stock:#16130E; --ink:#E9E0CE; --ink-soft:#9C917D;
-    --rule:#332C21; --brass:#C9973B; --gilt:#E4BE74;
-    --patina:#6E9B86; --card:#1C1811;
-  }
-  :root[data-theme="light"]{
-    --stock:#EDE6D6; --ink:#221E17; --ink-soft:#6B6153;
-    --rule:#D2C7B0; --brass:#8A6318; --gilt:#B4832B;
-    --patina:#3D6252; --card:#F6F1E5;
   }
 
   *{box-sizing:border-box}
-  html,body{margin:0; padding:0}
+  html,body{margin:0; padding:0; height:100%; overflow:hidden}
   body{
-    background:var(--stock); color:var(--ink);
+    background:var(--plate);
     font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     -webkit-text-size-adjust:100%;
   }
-  .wrap{
-    display:grid; grid-template-columns:1fr; gap:0;
-    min-height:100svh; max-width:1180px; margin:0 auto;
-  }
-  @media (min-width:900px){
-    .wrap{grid-template-columns:minmax(0,1.35fr) minmax(340px,.85fr); gap:0}
-  }
 
-  /* ---- the plate ---- */
   .plate{
-    position:relative; background:var(--plate);
-    min-height:56svh; display:flex; isolation:isolate;
+    position:fixed; inset:0; background:var(--plate);
+    display:flex; isolation:isolate;
   }
-  @media (min-width:900px){ .plate{min-height:100svh} }
   .plate::after{ /* vignette so the specimen sits in light, not on a slab */
     content:""; position:absolute; inset:0; pointer-events:none; z-index:2;
-    background:radial-gradient(ellipse at 50% 42%, transparent 34%, var(--plate-vignette) 100%);
+    background:radial-gradient(ellipse at 50% 45%, transparent 34%, var(--plate-vignette) 100%);
   }
   model-viewer{
-    width:100%; height:100%; min-height:56svh; z-index:1;
+    width:100%; height:100%; z-index:1;
     --poster-color:transparent; background:transparent;
     opacity:0; transform:scale(.965);
     transition:opacity .9s ease, transform 1.2s cubic-bezier(.16,.84,.36,1);
   }
   model-viewer.ready{opacity:1; transform:none}
-  @media (min-width:900px){ model-viewer{min-height:100svh} }
 
   .status{
     position:absolute; inset:0; z-index:3; display:grid; place-content:center;
@@ -83,182 +46,35 @@
     color:var(--plate-dim); font-size:13px; letter-spacing:.04em;
   }
   .status[hidden]{display:none}
-  .bar{
-    width:190px; height:2px; margin:14px auto 0; background:var(--plate-track); overflow:hidden;
-  }
   /* scaleX rather than width: the bar updates on every progress event, and width
      would relayout the plate each time. */
+  .bar{width:190px; height:2px; margin:14px auto 0; background:var(--plate-track); overflow:hidden}
   .bar i{
     display:block; height:100%; background:var(--gilt);
     transform:scaleX(0); transform-origin:left center; transition:transform .25s ease-out;
   }
   .status b{display:block; font-weight:600; color:var(--plate-label); letter-spacing:.02em; font-size:14px}
 
-  /* ---- the lot card ---- */
-  .lot{
-    background:var(--card); padding:30px 24px calc(34px + env(safe-area-inset-bottom));
-    display:flex; flex-direction:column; gap:26px;
-    border-left:1px solid var(--rule);
-  }
-  @media (max-width:899px){ .lot{border-left:0; border-top:1px solid var(--rule)} }
-  @media (min-width:900px){ .lot{overflow-y:auto; max-height:100svh; padding:44px 34px} }
-
-  .eyebrow{
-    font:500 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;
-    letter-spacing:.16em; text-transform:uppercase; color:var(--brass);
-  }
-  h1{
-    margin:9px 0 0;
-    font:400 clamp(30px,7vw,40px)/1.06 "Iowan Old Style",Charter,Palatino,"Palatino Linotype",Georgia,"Noto Serif",serif;
-    letter-spacing:-.012em; text-wrap:balance;
-  }
-  .standfirst{
-    margin:12px 0 0; color:var(--ink-soft); font-size:15px; max-width:62ch;
-  }
-
-  h2{
-    margin:0 0 12px;
-    font:500 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;
-    letter-spacing:.16em; text-transform:uppercase; color:var(--ink-soft);
-  }
-  section{border-top:1px solid var(--rule); padding-top:20px}
-
-  dl{
-    margin:0; display:grid; grid-template-columns:auto 1fr;
-    gap:9px 20px; font-size:14px;
-  }
-  dt{color:var(--ink-soft)}
-  dd{
-    margin:0; text-align:right;
-    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-    font-variant-numeric:tabular-nums; font-size:13px;
-  }
-  dd em{font-style:normal; color:var(--patina)}
-
-  .controls{display:flex; flex-wrap:wrap; gap:9px}
-  button{
-    flex:1 1 auto; min-height:46px; padding:11px 15px; cursor:pointer;
-    font:inherit; font-size:14px; color:var(--ink);
-    background:transparent; border:1px solid var(--rule); border-radius:2px;
-    transition:border-color .15s, background .15s, color .15s;
-  }
-  button:hover{border-color:var(--brass)}
-  button:focus-visible{outline:2px solid var(--brass); outline-offset:2px}
-  button[aria-pressed="true"]{
-    border-color:var(--brass); color:var(--brass);
-    background:color-mix(in srgb, var(--brass) 9%, transparent);
-  }
-  .slider{display:flex; align-items:center; gap:13px; margin-top:13px}
-  .slider label{
-    font:500 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
-    letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft);
-  }
-  input[type=range]{flex:1; accent-color:var(--brass); min-height:30px}
-  output{
-    font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
-    font-variant-numeric:tabular-nums; color:var(--ink-soft); min-width:3ch;
-  }
-
-  .note{color:var(--ink-soft); font-size:13.5px; max-width:62ch}
-  .note + .note{margin-top:11px}
-  .note strong{color:var(--ink); font-weight:600}
-  footer{
-    border-top:1px solid var(--rule); padding-top:18px;
-    color:var(--ink-soft); font-size:12px;
-  }
   @media (prefers-reduced-motion:reduce){
     model-viewer{transition:none; opacity:1; transform:none}
-    *{animation:none !important}
   }
-  footer a{color:var(--brass); text-underline-offset:3px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="plate">
-    <div class="status" id="status" role="status" aria-live="polite">
-      <b id="statusMsg">Loading specimen</b>
-      <div class="bar"><i id="bar"></i></div>
-    </div>
-    <model-viewer id="mv"
-      alt="A cast brass coin with circuit-board relief and a central S device"
-      camera-controls touch-action="pan-y"
-      interaction-prompt="none"
-      shadow-intensity="0.85" shadow-softness="0.75"
-      exposure="1.15" environment-image="neutral"
-      camera-orbit="0deg 68deg 2.5m" min-camera-orbit="auto 0deg auto"
-      field-of-view="28deg">
-    </model-viewer>
+<div class="plate">
+  <div class="status" id="status" role="status" aria-live="polite">
+    <b id="statusMsg">Loading specimen</b>
+    <div class="bar"><i id="bar"></i></div>
   </div>
-
-  <div class="lot">
-    <header>
-      <div class="eyebrow">TRELLIS.2&#8202;&middot;&#8202;4B &nbsp;/&nbsp; DGX Spark &nbsp;/&nbsp; seed 20260728</div>
-      <h1>Circuit Coin</h1>
-      <p class="standfirst">
-        Cast brass, struck with a circuit&#8209;board field and a central <em>S</em>.
-        Reconstructed in three dimensions from a single photograph &mdash; no scan,
-        no turntable, one image.
-      </p>
-    </header>
-
-    <section>
-      <h2>Handling</h2>
-      <div class="controls">
-        <button id="bMotion" aria-pressed="true">Rocking</button>
-        <button id="bEdge" aria-pressed="false">Edge&#8209;on</button>
-        <button id="bReset" aria-pressed="false">Recentre</button>
-      </div>
-      <div class="slider">
-        <label for="exp">Light</label>
-        <input id="exp" type="range" min="0.4" max="2.2" step="0.05" value="1.15"
-               aria-label="Lighting intensity">
-      </div>
-      <div class="slider">
-        <label for="fin">Finish</label>
-        <input id="fin" type="range" min="0.60" max="1.00" step="0.01" value="0.85"
-               aria-label="Surface finish, glossy to matte">
-        <output id="finVal" for="fin">0.85</output>
-      </div>
-      <p class="note" style="margin-top:14px">Drag to turn it over. Pinch to zoom.</p>
-    </section>
-
-    <section>
-      <h2>Specimen</h2>
-      <dl>
-        <dt>Obverse</dt><dd>circuit field, S device</dd>
-        <dt>Reverse</dt><dd>mirrored</dd>
-        <dt>Thickness</dt><dd>12.6% of diameter</dd>
-        <dt>Faces</dt><dd>470,909</dd>
-        
-        <dt>Colour map</dt><dd>4096&#178;</dd>
-        <dt>Finish</dt><dd><em>de&#8209;greened</em></dd>
-        <dt>Struck in</dt><dd>423 s</dd>
-      </dl>
-    </section>
-
-    <section>
-      <h2>Provenance</h2>
-      <p class="note">
-        Generated by <strong>TRELLIS.2&#8209;4B</strong> on a DGX Spark from one
-        source image. The model infers the reverse rather than observing it, so the
-        back is a mirror of the front &mdash; a single photograph carries no
-        information about the other side.
-      </p>
-      <p class="note">
-        As generated, verdigris sat in the recesses. The finish here remaps only the
-        non&#8209;warm hues to bronze and leaves brightness untouched, so the
-        rim&#8209;to&#8209;recess variation survives instead of flattening to one gold.
-      </p>
-      <p class="note">
-        Shown at full resolution &mdash; the complete 470,909&#8209;face mesh with
-        its 4096&#178; maps, exactly as generated. It is a 50&#8202;MB download, so
-        give it a moment on a phone.
-      </p>
-    </section>
-
-    <footer><a href="index.html">See it turning</a> &middot; full&#8209;resolution mesh, 4096&#178; maps</footer>
-  </div>
+  <model-viewer id="mv"
+    alt="A cast brass coin with circuit-board relief and a central S device"
+    camera-controls touch-action="pan-y"
+    interaction-prompt="none"
+    shadow-intensity="0.85" shadow-softness="0.75"
+    exposure="1.15" environment-image="neutral"
+    camera-orbit="0deg 68deg 2.5m" min-camera-orbit="auto 0deg auto"
+    field-of-view="28deg">
+  </model-viewer>
 </div>
 
 <script type="module" src="model-viewer.min.js"></script>
@@ -268,7 +84,6 @@
   const status = document.getElementById('status');
   const statusMsg = document.getElementById('statusMsg');
   const bar = document.getElementById('bar');
-  const press = (el, on) => el.setAttribute('aria-pressed', on ? 'true' : 'false');
 
   // Attribute rather than property: set before the custom element upgrades,
   // a property assignment would be shadowed by the class field when it does.
@@ -286,6 +101,9 @@
     bar.parentElement.style.display = 'none';
   });
 
+  const POLAR = '68deg', RADIUS = '2.5m';
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   // A sine sweep rather than a linear ping-pong: it decelerates into each turning
   // point on its own, which is how a coin actually settles when you tilt it.
   const SWEEP = 25, PERIOD = 7000;
@@ -301,15 +119,10 @@
   function startMotion(){
     if (rocking) return;
     rocking = true; t0 = null; raf = requestAnimationFrame(frame);
-    bMotion.textContent = 'Rocking'; press(bMotion, true);
   }
   function stopMotion(){
     rocking = false; cancelAnimationFrame(raf);
-    bMotion.textContent = 'Rock'; press(bMotion, false);
   }
-
-  const bMotion = document.getElementById('bMotion');
-  bMotion.onclick = () => rocking ? stopMotion() : startMotion();
 
   // Hand control straight over when the viewer grabs the coin -- otherwise the
   // sweep keeps overwriting cameraOrbit and the drag feels like it is fighting back.
@@ -317,40 +130,14 @@
     if (e.detail.source === 'user-interaction' && rocking) stopMotion();
   });
 
-  // Settle the button into whichever state actually applies, so a reduced-motion
-  // viewer sees a "Rock" control they can press rather than a lie that says "Rocking".
-  mv.addEventListener('load', () => { REDUCED ? stopMotion() : startMotion(); });
+  mv.addEventListener('load', () => { if (!REDUCED) startMotion(); });
 
-  const HOME = '0deg 68deg 2.5m', POLAR = '68deg', RADIUS = '2.5m';
-  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const bEdge = document.getElementById('bEdge');
-  bEdge.onclick = () => {
-    const on = bEdge.getAttribute('aria-pressed') !== 'true';
-    // 90deg polar puts the camera in the plane of the disc, so the profile reads.
-    stopMotion();
-    mv.cameraOrbit = on ? '0deg 90deg 2.2m' : HOME;
-    press(bEdge, on);
-  };
-  document.getElementById('bReset').onclick = () => {
-    stopMotion();
-    mv.cameraOrbit = HOME;
-    mv.fieldOfView = '28deg';
-    press(bEdge, false);
-  };
-  document.getElementById('exp').oninput = (e) => { mv.exposure = e.target.value; };
-
-  // The roughness map is baked 1.4x brighter than the source, so this factor spans
-  // glossier-than-original (0.714) through to matte (1.0) rather than only ever
-  // smoothing the surface, which is all roughnessFactor can do on an unbaked map.
-  const fin = document.getElementById('fin'), finVal = document.getElementById('finVal');
-  function applyFinish(v){
+  // The roughness map is baked 1.4x brighter than the source; 0.85 is the damped
+  // specular the plate was tuned against, so pin it rather than leave the map raw.
+  mv.addEventListener('load', () => {
     const m = mv.model && mv.model.materials && mv.model.materials[0];
-    if (!m) return;
-    m.pbrMetallicRoughness.setRoughnessFactor(parseFloat(v));
-    finVal.textContent = parseFloat(v).toFixed(2);
-  }
-  mv.addEventListener('load', () => applyFinish(fin.value));
-  fin.oninput = (e) => applyFinish(e.target.value);
+    if (m) m.pbrMetallicRoughness.setRoughnessFactor(0.85);
+  });
 </script>
 </body>
 </html>

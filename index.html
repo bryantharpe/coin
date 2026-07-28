@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Circuit Coin — specimen</title>
+<title>Circuit Coin — turntable</title>
 <style>
   /* Catalogue stock changes with the theme; the photographic plate never does,
      the same way an auction catalogue prints a dark plate on cream paper. */
@@ -166,6 +166,7 @@
     model-viewer{transition:none; opacity:1; transform:none}
     *{animation:none !important}
   }
+  footer a{color:var(--brass); text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -201,7 +202,7 @@
     <section>
       <h2>Handling</h2>
       <div class="controls">
-        <button id="bTurn" aria-pressed="true">Turning</button>
+        <button id="bMotion" aria-pressed="true">Turning</button>
         <button id="bEdge" aria-pressed="false">Edge&#8209;on</button>
         <button id="bReset" aria-pressed="false">Recentre</button>
       </div>
@@ -219,9 +220,9 @@
         <dt>Obverse</dt><dd>circuit field, S device</dd>
         <dt>Reverse</dt><dd>mirrored</dd>
         <dt>Thickness</dt><dd>12.6% of diameter</dd>
-        <dt>Faces, master</dt><dd>470,909</dd>
-        <dt>Faces, this copy</dt><dd>150,000</dd>
-        <dt>Colour map</dt><dd>1024&#178; </dd>
+        <dt>Faces</dt><dd>470,909</dd>
+        
+        <dt>Colour map</dt><dd>4096&#178;</dd>
         <dt>Finish</dt><dd><em>de&#8209;greened</em></dd>
         <dt>Struck in</dt><dd>423 s</dd>
       </dl>
@@ -241,13 +242,13 @@
         rim&#8209;to&#8209;recess variation survives instead of flattening to one gold.
       </p>
       <p class="note">
-        This copy is decimated from the 470,909&#8209;face master so it loads
-        quickly on a phone. The full&#8209;resolution mesh with 4096&#178; maps is
-        kept separately.
+        Shown at full resolution &mdash; the complete 470,909&#8209;face mesh with
+        its 4096&#178; maps, exactly as generated. It is a 50&#8202;MB download, so
+        give it a moment on a phone.
       </p>
     </section>
 
-    <footer>5.3&#8202;MB model, streamed. Generated 28 July 2026.</footer>
+    <footer><a href="tilt.html">See it rocking</a> &middot; full&#8209;resolution mesh, 4096&#178; maps</footer>
   </div>
 </div>
 
@@ -260,8 +261,8 @@
   const bar = document.getElementById('bar');
   const press = (el, on) => el.setAttribute('aria-pressed', on ? 'true' : 'false');
 
-  // Attribute rather than property: set before the custom element upgrades, a
-  // property assignment would be shadowed by the class field when it does.
+  // Attribute rather than property: set before the custom element upgrades,
+  // a property assignment would be shadowed by the class field when it does.
   mv.setAttribute('src', 'coin.glb');
 
   mv.addEventListener('progress', (e) => {
@@ -276,28 +277,32 @@
     bar.parentElement.style.display = 'none';
   });
 
-  const bTurn = document.getElementById('bTurn');
-  bTurn.onclick = () => {
+  const bMotion = document.getElementById('bMotion');
+  bMotion.onclick = () => {
     const on = !mv.hasAttribute('auto-rotate');
     on ? mv.setAttribute('auto-rotate','') : mv.removeAttribute('auto-rotate');
-    bTurn.textContent = on ? 'Turning' : 'Turn';
-    press(bTurn, on);
+    bMotion.textContent = on ? 'Turning' : 'Turn';
+    press(bMotion, on);
   };
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches){
+  function stopMotion(){
     mv.removeAttribute('auto-rotate');
-    bTurn.textContent = 'Turn';
-    press(bTurn, false);
+    bMotion.textContent = 'Turn';
+    press(bMotion, false);
   }
+  if (REDUCED) stopMotion();
 
-  const HOME = '0deg 68deg 2.5m';
+  const HOME = '0deg 68deg 2.5m', POLAR = '68deg', RADIUS = '2.5m';
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const bEdge = document.getElementById('bEdge');
   bEdge.onclick = () => {
     const on = bEdge.getAttribute('aria-pressed') !== 'true';
     // 90deg polar puts the camera in the plane of the disc, so the profile reads.
+    stopMotion();
     mv.cameraOrbit = on ? '0deg 90deg 2.2m' : HOME;
     press(bEdge, on);
   };
   document.getElementById('bReset').onclick = () => {
+    stopMotion();
     mv.cameraOrbit = HOME;
     mv.fieldOfView = '28deg';
     press(bEdge, false);

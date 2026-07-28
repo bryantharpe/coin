@@ -11,12 +11,14 @@ single photograph carries no information about the other side.
 
 | | |
 |---|---|
-| `index.html` | viewer — no build step, no external dependency |
-| `coin.glb` | 150,000 faces, 1024² baseColor + 512² metallic-roughness |
+| `index.html` | turntable view — continuous rotation |
+| `tilt.html` | rocking view — sweeps ±25°, the way you tilt a coin under a lamp |
+| `coin.glb` | 470,909 faces, 4096² baseColor + 4096² metallic-roughness (50 MB) |
 | `model-viewer.min.js` | vendored [`<model-viewer>`](https://modelviewer.dev) |
 
-The mesh here is decimated from a 470,909-face master with 4096² maps so it loads
-quickly on a phone.
+Served at full resolution rather than decimated: the texel density of the 4096²
+colour map is what carries the fine circuit relief, and dropping it to 1024² was
+visibly worse. It is a 50 MB download — give it a moment on cellular.
 
 As generated, verdigris sat in the coin's recesses. The finish remaps only the
 non-warm hues to bronze and leaves brightness untouched, so the rim-to-recess
